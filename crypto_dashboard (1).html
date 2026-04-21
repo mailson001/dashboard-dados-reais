@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Crypto Dashboard</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    padding: 20px;
+}
+
+h2 {
+    text-align: center;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.green {
+    color: #22c55e;
+}
+
+.red {
+    color: #ef4444;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Dashboard Cripto</h2>
+
+<div class="container" id="container"></div>
+
+<script>
+
+async function carregarDados() {
+
+    try {
+        let res = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd');
+        let dados = await res.json();
+
+        let container = document.getElementById('container');
+        container.innerHTML = '';
+
+        dados.slice(0, 6).forEach(coin => {
+
+            let variacao = coin.price_change_percentage_24h.toFixed(2);
+            let cor = variacao >= 0 ? 'green' : 'red';
+
+            container.innerHTML += `
+                <div class="card">
+                    <strong>${coin.name}</strong><br>
+                    Preço: $${coin.current_price}<br>
+                    <span class="${cor}">
+                        ${variacao}%
+                    </span>
+                </div>
+            `;
+        });
+
+    } catch (erro) {
+        console.log('Erro ao carregar dados');
+    }
+}
+
+carregarDados();
+
+setInterval(carregarDados, 30000);
+
+</script>
+
+</body>
+</html>
